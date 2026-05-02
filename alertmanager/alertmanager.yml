@@ -1,0 +1,49 @@
+global:
+  resolve_timeout: 5m
+  slack_api_url: 'YOUR_SLACK_WEBHOOK_URL'
+
+route:
+  receiver: 'default-slack'
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 1h
+  routes:
+    - match:
+        severity: critical
+      receiver: 'critical-slack'
+    - match:
+        severity: warning
+      receiver: 'warning-slack'
+    - match:
+        severity: info
+      receiver: 'info-slack'
+
+receivers:
+  - name: 'critical-slack'
+    slack_configs:
+      - channel: '#new-channel'
+        send_resolved: true
+        icon_emoji: ':fire:'
+        title: '{{ .CommonAnnotations.summary }}'
+        text: '{{ range .Alerts }}*Alert:* {{ .Labels.alertname }}\n*Severity:* {{ .Labels.severity }}\n*Description:* {{ .Annotations.description }}\n{{ end }}'
+  - name: 'warning-slack'
+    slack_configs:
+      - channel: '#new-channel'
+        send_resolved: true
+        icon_emoji: ':warning:'
+        title: '{{ .CommonAnnotations.summary }}'
+        text: '{{ range .Alerts }}*Alert:* {{ .Labels.alertname }}\n*Severity:* {{ .Labels.severity }}\n*Description:* {{ .Annotations.description }}\n{{ end }}'
+  - name: 'info-slack'
+    slack_configs:
+      - channel: '#new-channel'
+        send_resolved: true
+        icon_emoji: ':information_source:'
+        title: '{{ .CommonAnnotations.summary }}'
+        text: '{{ range .Alerts }}*Alert:* {{ .Labels.alertname }}\n*Severity:* {{ .Labels.severity }}\n*Description:* {{ .Annotations.description }}\n{{ end }}'
+  - name: 'default-slack'
+    slack_configs:
+      - channel: '#new-channel'
+        send_resolved: true
+        icon_emoji: ':bell:'
+        title: '{{ .CommonAnnotations.summary }}'
+        text: '{{ range .Alerts }}*Alert:* {{ .Labels.alertname }}\n*Severity:* {{ .Labels.severity }}\n*Description:* {{ .Annotations.description }}\n{{ end }}'
